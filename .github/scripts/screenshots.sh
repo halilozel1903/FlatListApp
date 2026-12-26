@@ -29,6 +29,7 @@ if ui | grep -qE 'content-desc="[^"]+, (Turkey|France|Germany|Spain|Brazil)"'; t
   exit 1
 fi
 
+adb shell am force-stop "$PKG"
 adb shell cmd uimode night yes
 sleep 2
 launch
