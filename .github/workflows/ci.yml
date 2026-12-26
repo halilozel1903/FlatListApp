@@ -26,6 +26,22 @@ jobs:
       - run: npm run typecheck
       - run: npm test
 
+  ios:
+    name: Build for iOS
+    if: github.event_name == 'pull_request'
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx expo prebuild --platform ios
+      - run: |
+          xcodebuild -workspace ios/*.xcworkspace -scheme Contacts -configuration Release \
+            -destination 'generic/platform=iOS Simulator' ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet build
+
   launch:
     name: Launch on an emulator
     if: github.event_name == 'pull_request'
@@ -63,22 +79,6 @@ jobs:
         with:
           name: screenshots
           path: screenshots/
-
-  ios:
-    name: Build for iOS
-    if: github.event_name == 'pull_request'
-    runs-on: xcode-27
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npx expo prebuild --platform ios
-      - run: |
-          xcodebuild -workspace ios/*.xcworkspace -scheme Contacts -configuration Release \
-            -destination 'generic/platform=iOS Simulator' ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet build
 
       # PREVIEW-START
       - name: Push the screenshots to a preview branch
